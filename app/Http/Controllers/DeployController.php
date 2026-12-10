@@ -80,8 +80,10 @@ class DeployController extends Controller
                     break;
 
                 case 'optimize':
-                    Artisan::call('optimize');
+                    Artisan::call('optimize:clear');
                     $output = Artisan::output();
+                    Artisan::call('optimize');
+                    $output .= Artisan::output();
                     break;
 
                 case 'clear':
@@ -90,8 +92,11 @@ class DeployController extends Controller
                     break;
 
                 case 'all':
+                    Artisan::call('optimize:clear');
+                    $output = "=== 0. CLEAR STALE CACHE ===\n".Artisan::output()."\n";
+
                     Artisan::call('migrate', ['--force' => true]);
-                    $output = "=== 1. DATABASE MIGRATIONS ===\n".Artisan::output()."\n";
+                    $output .= "=== 1. DATABASE MIGRATIONS ===\n".Artisan::output()."\n";
 
                     $output .= "=== 2. STORAGE SYMLINK ===\n".$this->ensureStorageLink()."\n";
 

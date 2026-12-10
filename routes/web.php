@@ -18,8 +18,17 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProviderController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
+
+// Fallback route to serve public storage files when symlinks are disabled on shared hosting
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('storage.serve');
 
 // Shared Hosting Deployment & Maintenance Console (protected by DEPLOY_KEY)
 Route::get('/_deploy', [DeployController::class, 'index'])->name('deploy.index');

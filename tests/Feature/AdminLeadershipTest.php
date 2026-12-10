@@ -114,4 +114,17 @@ class AdminLeadershipTest extends TestCase
         $this->assertDatabaseMissing('leaders', ['id' => $leader->id]);
         Storage::disk('public')->assertMissing($photo);
     }
+
+    public function test_public_storage_fallback_route_serves_uploaded_photo(): void
+    {
+        Storage::fake('public');
+
+        $photo = UploadedFile::fake()->image('director.jpg', 200, 200)->store('leadership', 'public');
+
+        $this->get('/storage/'.$photo)
+            ->assertOk();
+
+        $this->get('/storage/leadership/missing-file.jpg')
+            ->assertNotFound();
+    }
 }

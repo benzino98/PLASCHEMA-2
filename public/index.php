@@ -25,6 +25,13 @@ if (file_exists($cachedConfig)) {
     }
 }
 
+// If routes were cached before a deployment updated routes/web.php, clear stale route cache
+$cachedRoutes = $corePath.'/bootstrap/cache/routes-v7.php';
+$webRoutes = $corePath.'/routes/web.php';
+if (file_exists($cachedRoutes) && file_exists($webRoutes) && filemtime($webRoutes) > filemtime($cachedRoutes)) {
+    @unlink($cachedRoutes);
+}
+
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
 $app = require_once $corePath.'/bootstrap/app.php';
