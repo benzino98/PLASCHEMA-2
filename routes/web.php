@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HealthPlanController;
 use App\Http\Controllers\Admin\HomeSettingController;
+use App\Http\Controllers\Admin\LeaderController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\ProviderController as AdminProviderController;
@@ -67,6 +68,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/pages', [App\Http\Controllers\Admin\PageController::class, 'index'])->name('pages.index');
         Route::get('/pages/{page}/edit', [App\Http\Controllers\Admin\PageController::class, 'edit'])->name('pages.edit');
         Route::put('/pages/{page}', [App\Http\Controllers\Admin\PageController::class, 'update'])->name('pages.update');
+
+        // Leadership / Directors
+        Route::resource('leadership', LeaderController::class)->except(['show']);
 
         // Health Plans
         Route::resource('health-plans', HealthPlanController::class)

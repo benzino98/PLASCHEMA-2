@@ -95,9 +95,134 @@
         </div>
     </x-section>
 
-    {{-- Director General --}}
-    @if ($dg)
-        <section class="bg-slate-50 py-16 sm:py-20">
+    {{-- Leadership & Directors --}}
+    @php
+        $leadersCollection = $leaders ?? collect();
+        $featuredLeader = $leadersCollection->firstWhere('is_featured', true);
+        $directors = $leadersCollection->reject(fn ($item) => $featuredLeader && $item->id === $featuredLeader->id);
+        $socialMeta = [
+            'linkedin' => ['label' => 'LinkedIn', 'svg' => '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>'],
+            'twitter' => ['label' => 'X (Twitter)', 'svg' => '<path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/>'],
+            'facebook' => ['label' => 'Facebook', 'svg' => '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'],
+            'instagram' => ['label' => 'Instagram', 'svg' => '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>'],
+            'email' => ['label' => 'Email', 'svg' => '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'],
+        ];
+    @endphp
+
+    @if ($leadersCollection->isNotEmpty())
+        <section class="bg-slate-50 py-16 sm:py-20" id="leadership">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-3xl text-center mb-12">
+                    <p class="text-sm font-semibold uppercase tracking-wider text-primary">Leadership</p>
+                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Executive Management &amp; Directors</h2>
+                    <p class="mt-3 text-slate-600">Meet the dedicated leaders guiding PLASCHEMA toward universal health coverage in Plateau State.</p>
+                </div>
+
+                @if ($featuredLeader)
+                    <div class="mx-auto max-w-4xl {{ $directors->isNotEmpty() ? 'mb-14' : '' }}">
+                        <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                            <div class="absolute top-0 left-0 right-0 h-32 bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent"></div>
+                            <div class="relative flex flex-col items-center px-8 py-10 text-center sm:flex-row sm:items-start sm:text-left sm:gap-8">
+                                @if ($featuredLeader->photoUrl())
+                                    <img
+                                        src="{{ $featuredLeader->photoUrl() }}"
+                                        alt="{{ $featuredLeader->name }}"
+                                        class="h-36 w-36 shrink-0 rounded-2xl object-cover shadow-lg ring-4 ring-white"
+                                        loading="lazy"
+                                    >
+                                @else
+                                    <div class="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-4xl font-bold text-white shadow-lg ring-4 ring-white">
+                                        {{ $featuredLeader->initials() }}
+                                    </div>
+                                @endif
+                                <div class="mt-6 flex-1 sm:mt-1">
+                                    <h3 class="text-2xl font-bold text-slate-900">{{ $featuredLeader->name }}</h3>
+                                    <p class="mt-1 text-sm font-semibold text-primary">{{ $featuredLeader->position }}</p>
+                                    @if ($featuredLeader->department)
+                                        <div class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                                            <i data-lucide="award" class="h-3 w-3"></i>
+                                            {{ $featuredLeader->department }}
+                                        </div>
+                                    @endif
+                                    <p class="mt-4 text-sm leading-relaxed text-slate-600">{{ $featuredLeader->bio }}</p>
+                                    @if (!empty($featuredLeader->social_links))
+                                        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                                            @foreach ($featuredLeader->social_links as $network => $url)
+                                                @if (isset($socialMeta[$network]) && filled($url))
+                                                    <a
+                                                        href="{{ $network === 'email' ? 'mailto:'.$url : $url }}"
+                                                        @if ($network !== 'email') target="_blank" rel="noopener noreferrer" @endif
+                                                        aria-label="{{ $featuredLeader->name }} on {{ $socialMeta[$network]['label'] }}"
+                                                        title="{{ $socialMeta[$network]['label'] }}"
+                                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                                                    >
+                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $socialMeta[$network]['svg'] !!}</svg>
+                                                    </a>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($directors->isNotEmpty())
+                    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($directors as $director)
+                            <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5">
+                                <div class="flex items-center gap-4">
+                                    @if ($director->photoUrl())
+                                        <img
+                                            src="{{ $director->photoUrl() }}"
+                                            alt="{{ $director->name }}"
+                                            class="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-md ring-2 ring-slate-100"
+                                            loading="lazy"
+                                        >
+                                    @else
+                                        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-xl font-bold text-white shadow-md">
+                                            {{ $director->initials() }}
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <h3 class="text-lg font-bold text-slate-900 leading-snug">{{ $director->name }}</h3>
+                                        <p class="mt-0.5 text-sm font-semibold text-primary">{{ $director->position }}</p>
+                                        @if ($director->department)
+                                            <span class="mt-1.5 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                                                {{ $director->department }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <p class="mt-5 flex-1 text-sm leading-relaxed text-slate-600">{{ $director->bio }}</p>
+
+                                @if (!empty($director->social_links))
+                                    <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                                        @foreach ($director->social_links as $network => $url)
+                                            @if (isset($socialMeta[$network]) && filled($url))
+                                                <a
+                                                    href="{{ $network === 'email' ? 'mailto:'.$url : $url }}"
+                                                    @if ($network !== 'email') target="_blank" rel="noopener noreferrer" @endif
+                                                    aria-label="{{ $director->name }} on {{ $socialMeta[$network]['label'] }}"
+                                                    title="{{ $socialMeta[$network]['label'] }}"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                                                >
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $socialMeta[$network]['svg'] !!}</svg>
+                                                </a>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+    @elseif ($dg)
+        <section class="bg-slate-50 py-16 sm:py-20" id="leadership">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto max-w-3xl text-center mb-12">
                     <p class="text-sm font-semibold uppercase tracking-wider text-primary">Leadership</p>
@@ -107,9 +232,10 @@
                     <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                         <div class="absolute top-0 left-0 right-0 h-32 bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent"></div>
                         <div class="relative flex flex-col items-center px-8 py-10 text-center sm:flex-row sm:items-start sm:text-left sm:gap-8">
-                            @if (!empty($dgData['photo']))
+                            @php $dgPhoto = $dgData['photo'] ?? $dgData['image'] ?? null; @endphp
+                            @if (!empty($dgPhoto))
                                 <img
-                                    src="{{ asset('storage/' . $dgData['photo']) }}"
+                                    src="{{ str_starts_with($dgPhoto, 'http') ? $dgPhoto : asset('storage/' . $dgPhoto) }}"
                                     alt="{{ $dgData['name'] ?? 'Director General' }}"
                                     class="h-36 w-36 shrink-0 rounded-2xl object-cover shadow-lg ring-4 ring-white"
                                     loading="lazy"

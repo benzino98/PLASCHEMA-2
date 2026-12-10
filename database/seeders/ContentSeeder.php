@@ -6,6 +6,7 @@ use App\Models\Download;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\HealthPlan;
+use App\Models\Leader;
 use App\Models\NewsArticle;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -27,6 +28,7 @@ class ContentSeeder extends Seeder
         $this->seedNews();
         $this->seedDownloads();
         $this->seedAboutPage();
+        $this->seedLeaders();
         $this->seedSuccessStories();
         $this->seedUsers();
     }
@@ -311,6 +313,50 @@ class ContentSeeder extends Seeder
                     'title' => $section['title'],
                     'content' => $section['content'],
                     'sort_order' => $i + 1,
+                ]
+            );
+        }
+    }
+
+    private function seedLeaders(): void
+    {
+        $leaders = [
+            [
+                'name' => 'Dr. [Director General Name]',
+                'position' => 'Director General / CEO',
+                'department' => 'Office of the Director General',
+                'bio' => 'The Director General leads PLASCHEMA with a commitment to universal health coverage for Plateau State. With extensive experience in public health administration and health financing, the DG oversees the agency\'s strategic direction, stakeholder engagement, and operational excellence.',
+                'is_featured' => true,
+                'sort_order' => 1,
+            ],
+            [
+                'name' => '[Director of Operations]',
+                'position' => 'Director of Operations',
+                'department' => 'Operations & Provider Relations',
+                'bio' => 'Oversees enrollment operations, provider accreditation, quality assurance, and healthcare service delivery across all 17 Local Government Areas.',
+                'is_featured' => false,
+                'sort_order' => 2,
+            ],
+            [
+                'name' => '[Director of Finance & Admin]',
+                'position' => 'Director of Finance & Administration',
+                'department' => 'Finance & Administration',
+                'bio' => 'Manages financial planning, fund stewardship, human resources, and administrative operations to ensure transparent and sustainable healthcare financing.',
+                'is_featured' => false,
+                'sort_order' => 3,
+            ],
+        ];
+
+        foreach ($leaders as $leader) {
+            Leader::updateOrCreate(
+                ['position' => $leader['position']],
+                [
+                    'name' => $leader['name'],
+                    'department' => $leader['department'],
+                    'bio' => $leader['bio'],
+                    'is_featured' => $leader['is_featured'],
+                    'is_active' => true,
+                    'sort_order' => $leader['sort_order'],
                 ]
             );
         }

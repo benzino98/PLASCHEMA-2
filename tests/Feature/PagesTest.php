@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ContactMessage;
 use App\Models\Download;
+use App\Models\Leader;
 use App\Models\NewsArticle;
 use App\Models\Page;
 use App\Models\User;
@@ -51,7 +52,36 @@ class PagesTest extends TestCase
     {
         $this->get('/about')
             ->assertSee('Our Mission')
-            ->assertSee('Gallery');
+            ->assertSee('Gallery')
+            ->assertSee('Executive Management');
+    }
+
+    public function test_about_page_renders_active_directors_and_social_links(): void
+    {
+        Leader::create([
+            'name' => 'Dr. Samuel Pwajok',
+            'position' => 'Director of Planning',
+            'department' => 'Planning & Research',
+            'bio' => 'Leads strategic health planning.',
+            'social_links' => ['linkedin' => 'https://linkedin.com/in/samuel-pwajok'],
+            'is_active' => true,
+            'sort_order' => 5,
+        ]);
+
+        Leader::create([
+            'name' => 'Hidden Director',
+            'position' => 'Inactive Role',
+            'bio' => 'Should not be visible.',
+            'is_active' => false,
+            'sort_order' => 6,
+        ]);
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertSee('Dr. Samuel Pwajok')
+            ->assertSee('Planning &amp; Research', false)
+            ->assertSee('https://linkedin.com/in/samuel-pwajok')
+            ->assertDontSee('Hidden Director');
     }
 
     public function test_about_page_loads_gracefully_when_unseeded(): void

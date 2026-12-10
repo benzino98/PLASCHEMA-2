@@ -49,6 +49,10 @@
                     <i data-lucide="file-text" class="h-4 w-4"></i>
                     Pages
                 </a>
+                <a href="{{ route('admin.leadership.index') }}" class="admin-nav-link {{ request()->routeIs('admin.leadership.*') ? 'admin-nav-link-active' : '' }}">
+                    <i data-lucide="user-check" class="h-4 w-4"></i>
+                    Leadership
+                </a>
                 <a href="{{ route('admin.health-plans.index') }}" class="admin-nav-link {{ request()->routeIs('admin.health-plans.*') ? 'admin-nav-link-active' : '' }}">
                     <i data-lucide="heart-pulse" class="h-4 w-4"></i>
                     Health Plans

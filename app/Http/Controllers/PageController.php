@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Admin\HomeSettingController;
 use App\Models\Faq;
 use App\Models\HealthPlan;
+use App\Models\Leader;
 use App\Models\NewsArticle;
 use App\Models\Page;
 use App\Models\SiteSetting;
@@ -52,7 +53,9 @@ class PageController extends Controller
             $page->setRelation('sections', collect());
         }
 
-        return view('pages.about', compact('page'));
+        $leaders = Leader::query()->active()->ordered()->get();
+
+        return view('pages.about', compact('page', 'leaders'));
     }
 
     public function healthPlans(): View
